@@ -1,0 +1,74 @@
+# ============================================================
+# DocPulse - .gitignore
+# ============================================================
+
+# --- Secrets / Environment (NUNCA commitar .env real) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+secrets/
+
+# --- OS / IDE ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# --- Node / Front-end ---
+node_modules/
+dist/
+build/
+.next/
+.vite/
+*.tsbuildinfo
+npm-debug.log*
+yarn-error.log*
+.pnpm-store/
+
+# --- Java / Spring Boot ---
+target/
+*.class
+*.jar
+!**/wrapper/*.jar
+.mvn/
+!.mvn/wrapper/maven-wrapper.properties
+hs_err_pid*
+replay_pid*
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.coverage.*
+
+# --- Terraform ---
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+override.tf
+override.tf.json
+*.tfvars
+!*.tfvars.example
+.terraform.lock.hcl
+
+# --- Docker / Misc ---
+*.log
+logs/
+tmp/
+.cache/
