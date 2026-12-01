@@ -30,26 +30,22 @@ flowchart LR
 
 ## Como rodar localmente
 
-### Pré-requisitos
+> **Nota (Fase atual):** este repositório hoje contém apenas a **infraestrutura
+> local** (PostgreSQL/pgvector, Redis, RabbitMQ e MinIO). Os serviços de
+> aplicação (Web, Core API, AI Service) **ainda não foram implementados**.
 
-- Docker e Docker Compose
-- Java 21+, Node 20+, Python 3.12+ com uv (opcional se rodar tudo via container)
+O guia completo de setup da infraestrutura local está em:
 
-### Passo a passo
+👉 **[docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md)**
+
+Quick start (mais detalhes no guia):
 
 ```bash
-git clone https://github.com/SEU-USUARIO/docpulse.git
-cd docpulse
-cp .env.example .env
-docker compose up --build
+cp -n .env.example .env   # `-n` não sobrescreve um `.env` existente
+docker compose up -d
+docker compose ps         # status e healthchecks
+docker compose logs -f    # acompanhar logs
 ```
-
-### Serviços locais
-
-- **Web App:** http://localhost:3000
-- **Core API (Swagger):** http://localhost:8080/swagger-ui.html
-- **AI Service (Docs):** http://localhost:8000/docs
-- **Grafana:** http://localhost:3001
 
 ## Documentação do Projeto
 
