@@ -30,11 +30,15 @@ services:
       POSTGRES_PORT: 5432
       POSTGRES_DB: ${POSTGRES_DB:-docpulse}
       POSTGRES_USER: ${POSTGRES_USER:-docpulse}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-docpulse_dev_pass}
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: 5672
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-guest}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-guest}
+      RABBITMQ_USER: ${RABBITMQ_USER:-docpulse}
+      RABBITMQ_PASS: ${RABBITMQ_PASS:-rabbit_dev_pass}
+      MINIO_ENDPOINT: ${MINIO_ENDPOINT:-http://minio:9000}
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-docpulse_minio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minio_dev_pass_123}
+      MINIO_BUCKET: ${MINIO_BUCKET:-docpulse-documents}
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
     depends_on:
       postgres:
@@ -54,11 +58,14 @@ services:
       POSTGRES_PORT: 5432
       POSTGRES_DB: ${POSTGRES_DB:-docpulse}
       POSTGRES_USER: ${POSTGRES_USER:-docpulse}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-docpulse_dev_pass}
       REDIS_HOST: redis
       REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-redis_dev_pass}
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: 5672
+      RABBITMQ_USER: ${RABBITMQ_USER:-docpulse}
+      RABBITMQ_PASS: ${RABBITMQ_PASS:-rabbit_dev_pass}
       LLM_BASE_URL: ${LLM_BASE_URL:-http://localhost:11434/v1}
       LLM_MODEL: ${LLM_MODEL:-llama3.2}
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
@@ -78,13 +85,14 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-docpulse}
       POSTGRES_USER: ${POSTGRES_USER:-docpulse}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-docpulse_dev_pass}
     ports:
       - '${POSTGRES_PORT:-5432}:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./infra/docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-docpulse}']
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-docpulse} -d ${POSTGRES_DB:-docpulse}']
       interval: 10s
       timeout: 5s
       retries: 5
@@ -93,10 +101,11 @@ services:
   redis:
     image: redis:7-alpine
     container_name: docpulse-redis
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:-redis_dev_pass}"]
     ports:
       - '${REDIS_PORT:-6379}:6379'
     healthcheck:
-      test: ['CMD', 'redis-cli', 'ping']
+      test: ['CMD', 'redis-cli', '-a', '${REDIS_PASSWORD:-redis_dev_pass}', 'ping']
       interval: 10s
       timeout: 5s
       retries: 5
@@ -106,16 +115,30 @@ services:
     image: rabbitmq:3.13-management-alpine
     container_name: docpulse-rabbitmq
     environment:
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-guest}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-guest}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-docpulse}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:-rabbit_dev_pass}
     ports:
       - '${RABBITMQ_PORT:-5672}:5672'
-      - '${RABBITMQ_MANAGEMENT_PORT:-15672}:15672'
+      - '${RABBITMQ_MANAGEMENT_PORT:-15672}:15672' # Painel web: http://localhost:15672
     healthcheck:
       test: ['CMD', 'rabbitmq-diagnostics', '-q', 'ping']
       interval: 15s
-      timeout: 10s
+      timeout: 5s
       retries: 5
+    restart: unless-stopped
+
+  minio:
+    image: minio/minio:latest
+    container_name: docpulse-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-docpulse_minio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minio_dev_pass_123}
+    ports:
+      - '9000:9000' # API S3
+      - '9001:9001' # Console web: http://localhost:9001
+    volumes:
+      - minio_data:/data
     restart: unless-stopped
 
   # ---------- Observabilidade ----------
@@ -158,5 +181,6 @@ services:
 
 volumes:
   postgres_data:
+  minio_data:
   prometheus_data:
   grafana_data:
