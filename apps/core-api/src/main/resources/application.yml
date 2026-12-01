@@ -9,7 +9,7 @@ spring:
   datasource:
     url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:docpulse}
     username: ${POSTGRES_USER:docpulse}
-    password: ${POSTGRES_PASSWORD:change-me}
+    password: ${POSTGRES_PASSWORD:docpulse_dev_pass}
   jpa:
     hibernate:
       ddl-auto: none
@@ -17,8 +17,8 @@ spring:
   rabbitmq:
     host: ${RABBITMQ_HOST:localhost}
     port: ${RABBITMQ_PORT:5672}
-    username: ${RABBITMQ_DEFAULT_USER:guest}
-    password: ${RABBITMQ_DEFAULT_PASS:guest}
+    username: ${RABBITMQ_USER:docpulse}
+    password: ${RABBITMQ_PASS:rabbit_dev_pass}
 
 management:
   endpoints:

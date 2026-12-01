@@ -19,10 +19,13 @@ class Settings(BaseSettings):
     # Redis
     redis_host: str = "localhost"
     redis_port: int = 6379
+    redis_password: str = "redis_dev_pass"
 
     # RabbitMQ
     rabbitmq_host: str = "localhost"
     rabbitmq_port: int = 5672
+    rabbitmq_user: str = "docpulse"
+    rabbitmq_pass: str = "rabbit_dev_pass"
 
     # LLM (OpenAI-compatible, ex.: Ollama)
     llm_base_url: str = "http://localhost:11434/v1"
